@@ -1,0 +1,11 @@
+# Core runtime - everything needed for the full offline demo (no API keys, no GPU)
+pydantic>=2.6,<3
+PyYAML>=6.0
+python-dotenv>=1.0
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.4
+opencv-python-headless>=4.8
+langchain-core>=0.3
+fastapi>=0.110
+uvicorn>=0.27

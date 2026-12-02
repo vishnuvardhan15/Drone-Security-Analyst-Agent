@@ -1,0 +1,21 @@
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", bgcolor="white", pad=0.3, nodesep=0.35, ranksep=0.4, label="Analyst agent - question answering flow", labelloc=t, fontsize=16];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#f3e8ff", color="#7d3c98"];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+  q [label="User question + session id", shape=oval, fillcolor="#e9dcf5"];
+  llm [label="LLM configured?", shape=diamond, fillcolor="#fffbe6", color="#b7950b"];
+  sys [label="System prompt = role + rules +\nContextManager.build(question)\n(alerts | entity facts | hourly digest | recent events)"];
+  call [label="Chat model with bound tools\n(+ session history)"];
+  tc [label="Tool calls?", shape=diamond, fillcolor="#fffbe6", color="#b7950b"];
+  run [label="Run tools on the index\nsearch_frames, semantic_search, list_alerts,\nentity_report, list_objects, timeline,\ndrone_status, summarize, recommend", fillcolor="#eafaf1", color="#1e8449"];
+  ans [label="Grounded answer\n+ evidence frame ids", shape=oval, fillcolor="#e9dcf5"];
+  err [label="LLM error?", shape=diamond, fillcolor="#fffbe6", color="#b7950b"];
+  intent [label="Offline: classify intent\n(summary, alerts, count, entity, objects,\ntimeline, drone, recommend, search, fallback)"];
+  slots [label="Extract slots with the perception lexicon\n(target object, zone, time window)\n+ resolve pronouns from memory ('it', 'they')"];
+  tools2 [label="Call the same tools", fillcolor="#eafaf1", color="#1e8449"];
+  q -> llm; llm -> sys [label="yes"]; sys -> call -> tc;
+  tc -> run [label="yes"]; run -> call [label="ToolMessages"];
+  tc -> ans [label="no"];
+  call -> err [style=dashed]; err -> intent [label="fallback", style=dashed];
+  llm -> intent [label="no"]; intent -> slots -> tools2 -> ans;
+}

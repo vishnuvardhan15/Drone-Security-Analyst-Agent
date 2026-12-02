@@ -1,0 +1,44 @@
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, bgcolor="white", pad=0.3, nodesep=0.3, ranksep=0.5, label="Drone Security Analyst Agent - system architecture", labelloc=t, fontsize=16];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#eef5ff", color="#3b6fb6"];
+  edge [color="#555555", fontname="Helvetica", fontsize=9];
+
+  subgraph cluster_in { label="1. Inputs (docked drone)"; style="rounded,dashed"; color="#999999";
+    tel [label="Telemetry stream\nGPS, altitude, heading,\nbattery, mode"];
+    vid [label="Video feed\n(simulated: text frames\nreal: MP4 / RTSP)"];
+    scen [label="Scenario files\nJSON / assignment TXT", fillcolor="#f4f4f4"];
+  }
+  subgraph cluster_perc { label="2. Perception"; style="rounded,dashed"; color="#999999";
+    kf [label="Keyframe sampler\n(OpenCV motion score)"];
+    vlm [label="VLM captioner\nBLIP (+ CLIP tags)", fillcolor="#fff4e5", color="#c77700"];
+    ana [label="Frame analyzer\ntext parser (offline)\nor LLM structured output"];
+    geo [label="Zone resolver\ngeofence + zones"];
+  }
+  subgraph cluster_reason { label="3. Context & reasoning"; style="rounded,dashed"; color="#999999";
+    trk [label="Entity tracker\nre-ID, entries, dwell"];
+    rules [label="Alert engine\nYAML rules, cooldown", fillcolor="#ffecec", color="#c0392b"];
+    ctx [label="Context manager\nhierarchical memory"];
+  }
+  subgraph cluster_store { label="4. Storage & index"; style="rounded,dashed"; color="#999999";
+    db [label="SQLite frame index\nframes, detections, entities,\nalerts, logs, telemetry", shape=cylinder, fillcolor="#eafaf1", color="#1e8449"];
+    fts [label="FTS5 (BM25)\n+ TF-IDF semantic\n= hybrid (RRF)", fillcolor="#eafaf1", color="#1e8449"];
+  }
+  subgraph cluster_out { label="5. Interfaces"; style="rounded,dashed"; color="#999999";
+    agent [label="Analyst agent\nLangChain tool-calling LLM\nor offline intent router", fillcolor="#f3e8ff", color="#7d3c98"];
+    api [label="FastAPI + SSE\nlive dashboard"];
+    cli [label="CLI"];
+    sinks [label="Alert sinks\nconsole, JSONL audit,\n(SMS/Slack/MQTT)"];
+  }
+  scen -> tel [style=dotted, label="simulate"]; scen -> vid [style=dotted];
+  vid -> kf [label="real video"]; kf -> vlm [label="keyframes"]; vlm -> ana [label="caption text"];
+  vid -> ana [label="simulated text frame"];
+  tel -> geo [label="GPS"]; geo -> rules [label="telemetry rules"];
+  geo -> ana [label="zone hint"];
+  ana -> trk [label="detections"];
+  trk -> rules [label="observation\n(dwell, entries)"];
+  trk -> db; rules -> db; ana -> db; geo -> db;
+  rules -> sinks; rules -> ctx; trk -> ctx;
+  db -> fts;
+  fts -> agent [label="tools"]; db -> agent; ctx -> agent [label="prompt context"];
+  agent -> api; agent -> cli; db -> api;
+}

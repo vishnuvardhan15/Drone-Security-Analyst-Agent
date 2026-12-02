@@ -1,0 +1,27 @@
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", bgcolor="white", pad=0.3, nodesep=0.3, ranksep=0.35, label="Per-frame processing flow (SecurityPipeline.process)", labelloc=t, fontsize=16];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#eef5ff", color="#3b6fb6"];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+  start [label="Sensor packet\n(frame + telemetry)", shape=oval, fillcolor="#dfe9f7"];
+  zone [label="Resolve zone & geofence from GPS"];
+  trules [label="Evaluate telemetry rules\n(battery < 20%, altitude > 120 m, outside geofence)", fillcolor="#ffecec", color="#c0392b"];
+  analyze [label="Analyze frame -> detections\n(object, colour, make/model, clothing, action, zone, count)"];
+  any [label="Any detections?", shape=diamond, fillcolor="#fffbe6", color="#b7950b"];
+  loop [label="For each detection"];
+  track [label="Tracker: match or create entity\n-> entity id, new visit?, entry #, dwell seconds"];
+  log [label="Write contextual log line\n'Blue Ford F-150 spotted at Garage, 12:00.'"];
+  drules [label="Evaluate detection rules\n(when: ALL, any_of: ONE) + cooldown", fillcolor="#ffecec", color="#c0392b"];
+  fire [label="Alert fired?", shape=diamond, fillcolor="#fffbe6", color="#b7950b"];
+  alert [label="Create alert (severity, message,\nevidence, recommendation)", fillcolor="#ffdddd", color="#c0392b"];
+  index [label="Index: frame + detections + telemetry\n+ logs + alerts (one transaction)", fillcolor="#eafaf1", color="#1e8449"];
+  ctx [label="Update context memory\n(hourly buckets, recent events)"];
+  sinks [label="Push to sinks\n(console, JSONL, SSE dashboard)"];
+  done [label="Result (latency < 1 ms)", shape=oval, fillcolor="#dfe9f7"];
+  start -> zone -> trules -> analyze -> any;
+  any -> loop [label="yes"]; any -> index [label="no"];
+  loop -> track -> log -> drules -> fire;
+  fire -> alert [label="yes"]; fire -> loop [label="next", style=dashed];
+  alert -> loop [label="next", style=dashed];
+  fire -> index [label="last detection"];
+  index -> ctx -> sinks -> done;
+}

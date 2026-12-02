@@ -1,0 +1,39 @@
+{
+  "frames": 50000,
+  "days": 14,
+  "scenario_generation_s": 0.83,
+  "pipeline": {
+    "frames": 50000,
+    "detections": 43497,
+    "alerts": 5347,
+    "elapsed_s": 12.751,
+    "frames_per_s": 3921.3,
+    "latency_ms_mean": 0.245,
+    "latency_ms_p95": 0.578
+  },
+  "index": {
+    "frames": 50000,
+    "detections": 43497,
+    "entities": 4325,
+    "alerts": 5347
+  },
+  "db_size_mb": 44.88,
+  "tracked_entities_in_memory": 4325,
+  "query_latency_ms_median": {
+    "structured: all truck frames": 24.29,
+    "structured: people at night (time-of-day wrap)": 11.52,
+    "fts5 keyword": 1.5,
+    "semantic (tf-idf) query": 68.12,
+    "semantic index build (one-off)": 3651.6,
+    "hybrid (rrf)": 71.46,
+    "alerts >= high": 2.29,
+    "agent question (offline)": 35.19,
+    "one-sentence summary": 58.03
+  },
+  "result_sizes": {
+    "truck_frames": 898,
+    "night_person_frames": 1000,
+    "fts_hits": 20,
+    "high_alerts": 500
+  }
+}

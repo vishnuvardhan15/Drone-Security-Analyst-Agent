@@ -1,0 +1,80 @@
+{
+  "name": "greenfield_day_2026_12_01",
+  "date": "2026-12-01",
+  "description": "One full day (00:00-23:59) of patrol footage over Greenfield Residence & Warehouse. Routine scenes are mixed with scripted incidents: night loitering at the main gate, a fence-climbing intruder who tries the warehouse door, a blue Ford F-150 that enters twice, a smoke event, low drone battery, a geofence breach, an altitude violation and an unknown car idling by the fence at night.",
+  "frames": [
+    {"time": "00:00:05", "zone": "main_gate", "description": "Main gate closed, street lights on, no activity"},
+    {"time": "00:00:20", "zone": "main_gate", "description": "Person in dark hoodie standing near the main gate"},
+    {"time": "00:00:50", "zone": "main_gate", "description": "Person in dark hoodie standing at the main gate, looking through the bars"},
+    {"time": "00:01:25", "zone": "main_gate", "description": "Person in dark hoodie lingering at the main gate"},
+    {"time": "00:02:10", "zone": "main_gate", "description": "Person in dark hoodie leaving the main gate area along the street"},
+    {"time": "00:03:30", "zone": "perimeter_fence", "description": "Perimeter fence intact, no activity"},
+    {"time": "00:04:30", "zone": "backyard", "description": "Backyard empty, pool covered"},
+
+    {"time": "01:30:10", "zone": "parking_lot", "description": "White Toyota Innova parked in parking lot"},
+    {"time": "01:31:00", "zone": "warehouse", "description": "Warehouse loading dock shutters closed, no activity"},
+    {"time": "01:32:00", "zone": "perimeter_fence", "description": "Fox walking along the perimeter fence"},
+
+    {"time": "02:30:15", "zone": "perimeter_fence", "description": "Person in black jacket climbing over the perimeter fence near the backyard"},
+    {"time": "02:30:50", "zone": "backyard", "description": "Person in black jacket running across the backyard toward the warehouse"},
+    {"time": "02:31:20", "zone": "warehouse", "description": "Person in black jacket trying the door handle at the warehouse side door"},
+    {"time": "02:32:00", "zone": "warehouse", "description": "Person in black jacket running from the warehouse"},
+    {"time": "02:33:10", "zone": "perimeter_fence", "description": "Person in black jacket climbing back over the perimeter fence and leaving"},
+
+    {"time": "04:00:10", "zone": "backyard", "description": "Deer grazing on the backyard lawn"},
+    {"time": "04:01:00", "zone": "main_gate", "description": "Main gate closed, no activity"},
+
+    {"time": "06:30:00", "zone": "main_gate", "description": "Security guard opening the main gate"},
+    {"time": "06:30:40", "zone": "driveway", "description": "Security guard walking along the driveway"},
+
+    {"time": "07:45:10", "zone": "main_gate", "description": "Blue Ford F150 pickup truck entering through the main gate"},
+    {"time": "07:45:50", "zone": "driveway", "description": "Blue Ford F150 driving up the driveway"},
+    {"time": "07:46:40", "zone": "garage", "description": "Blue Ford F150 parked at the garage"},
+    {"time": "07:47:30", "zone": "garage", "description": "Man in grey jacket walking from the blue Ford F150 to the house"},
+
+    {"time": "08:30:00", "zone": "main_gate", "description": "White delivery van entering through the main gate"},
+    {"time": "08:30:40", "zone": "driveway", "description": "White delivery van stopped on the driveway"},
+    {"time": "08:31:10", "zone": "driveway", "description": "Courier in yellow vest carrying a package to the front door"},
+    {"time": "08:32:30", "zone": "driveway", "description": "Package left at the front door"},
+    {"time": "08:33:20", "zone": "main_gate", "description": "White delivery van leaving through the main gate"},
+
+    {"time": "09:15:00", "zone": "parking_lot", "description": "Silver Honda City entering the parking lot"},
+    {"time": "10:00:00", "zone": "warehouse", "description": "Two workers unloading boxes at the warehouse loading dock"},
+    {"time": "10:01:00", "zone": "warehouse", "description": "Forklift moving pallets inside the warehouse"},
+
+    {"time": "12:00:00", "zone": "garage", "description": "Blue Ford F150 at garage"},
+    {"time": "12:00:40", "zone": "backyard", "description": "Backyard clear, no activity"},
+
+    {"time": "13:20:00", "zone": "backyard", "description": "Gardener trimming hedges in the backyard"},
+
+    {"time": "14:10:00", "zone": "garage", "description": "Blue Ford F150 reversing out of the garage"},
+    {"time": "14:10:40", "zone": "main_gate", "description": "Blue Ford F150 leaving through the main gate"},
+
+    {"time": "15:30:00", "zone": "main_gate", "description": "Red Honda Civic driving past the main gate"},
+    {"time": "16:05:00", "zone": "parking_lot", "description": "Two people walking to the silver Honda City in the parking lot"},
+
+    {"time": "17:20:00", "zone": "main_gate", "description": "Blue Ford F150 truck entering through the main gate again"},
+    {"time": "17:21:00", "zone": "garage", "description": "Blue Ford F150 parked at the garage"},
+
+    {"time": "18:05:00", "zone": "backyard", "description": "Dog running in the backyard"},
+
+    {"time": "19:00:00", "zone": "perimeter_fence", "description": "Perimeter fence intact, no activity", "telemetry": {"battery_pct": 22}},
+    {"time": "19:01:00", "zone": "perimeter_fence", "description": "Perimeter fence intact, no activity", "telemetry": {"battery_pct": 18, "mode": "returning"}},
+
+    {"time": "19:40:00", "zone": "warehouse", "description": "Smoke rising from the warehouse roof vent"},
+    {"time": "19:40:40", "zone": "warehouse", "description": "Smoke still rising from the warehouse roof, worker inspecting the vent"},
+
+    {"time": "20:15:00", "zone": "parking_lot", "description": "White Toyota Innova entering the parking lot"},
+
+    {"time": "21:30:00", "zone": "main_gate", "description": "Neighbouring street visible, no activity", "telemetry": {"offset_m": [0, -40]}},
+    {"time": "21:31:00", "zone": "driveway", "description": "Driveway clear, no activity", "telemetry": {"altitude_m": 135}},
+
+    {"time": "22:45:00", "zone": "perimeter_fence", "description": "Black sedan with headlights off parked near the perimeter fence"},
+    {"time": "22:48:00", "zone": "perimeter_fence", "description": "Black sedan still parked near the perimeter fence, engine running"},
+    {"time": "22:51:30", "zone": "perimeter_fence", "description": "Black sedan idling near the perimeter fence"},
+    {"time": "22:55:00", "zone": "perimeter_fence", "description": "Black sedan driving away from the perimeter fence"},
+
+    {"time": "23:30:00", "zone": "main_gate", "description": "Main gate closed, no activity"},
+    {"time": "23:50:00", "zone": "backyard", "description": "Cat walking across the backyard"}
+  ]
+}

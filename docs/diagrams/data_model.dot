@@ -1,0 +1,38 @@
+digraph G {
+  graph [rankdir=LR, fontname="Helvetica", bgcolor="white", pad=0.3, label="Frame index - SQLite schema", labelloc=t, fontsize=16];
+  node [shape=plaintext, fontname="Helvetica", fontsize=10];
+  edge [color="#555555", arrowhead=crow, arrowtail=none, dir=both];
+  frames [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#1e8449"><font color="white"><b>frames</b></font></td></tr>
+    <tr><td align="left">frame_id PK</td></tr><tr><td align="left">ts, day, tod (indexed)</td></tr>
+    <tr><td align="left">zone (indexed)</td></tr><tr><td align="left">description, labels</td></tr>
+    <tr><td align="left">lat, lon, altitude_m, battery_pct</td></tr><tr><td align="left">source, image_path</td></tr>
+    <tr><td align="left">n_detections, n_alerts</td></tr></table>>];
+  fts [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#7d3c98"><font color="white"><b>frames_fts (FTS5)</b></font></td></tr>
+    <tr><td align="left">description, labels, zone</td></tr><tr><td align="left">porter stemming, BM25</td></tr></table>>];
+  det [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#3b6fb6"><font color="white"><b>detections</b></font></td></tr>
+    <tr><td align="left">id PK, frame_id FK</td></tr><tr><td align="left">ts, tod</td></tr>
+    <tr><td align="left">object_type, category</td></tr><tr><td align="left">color, make, model, attributes</td></tr>
+    <tr><td align="left">action, zone, count, confidence</td></tr><tr><td align="left">entity_id, label</td></tr></table>>];
+  ent [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#b7950b"><font color="white"><b>entities</b></font></td></tr>
+    <tr><td align="left">entity_id PK (VEH-002)</td></tr><tr><td align="left">label, category, object_type</td></tr>
+    <tr><td align="left">first_seen, last_seen</td></tr><tr><td align="left">sightings, visits</td></tr>
+    <tr><td align="left">data JSON (entries/day, zones)</td></tr></table>>];
+  al [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#c0392b"><font color="white"><b>alerts</b></font></td></tr>
+    <tr><td align="left">alert_id PK</td></tr><tr><td align="left">ts, tod, rule_id</td></tr>
+    <tr><td align="left">severity, severity_rank</td></tr><tr><td align="left">message, zone</td></tr>
+    <tr><td align="left">frame_id, entity_id, evidence</td></tr></table>>];
+  logs [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#555555"><font color="white"><b>logs</b></font></td></tr>
+    <tr><td align="left">id, ts, kind, message</td></tr><tr><td align="left">frame_id, entity_id, zone</td></tr></table>>];
+  tel [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#555555"><font color="white"><b>telemetry</b></font></td></tr>
+    <tr><td align="left">id, ts, frame_id</td></tr><tr><td align="left">lat, lon, altitude, heading, speed</td></tr>
+    <tr><td align="left">battery, mode, zone, inside_geofence</td></tr></table>>];
+  frames -> det; frames -> al; frames -> logs; frames -> tel; frames -> fts [arrowhead=none, style=dashed, label="sync triggers"];
+  ent -> det [label="entity_id"]; ent -> al;
+}

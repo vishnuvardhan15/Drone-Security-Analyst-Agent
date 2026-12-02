@@ -1,0 +1,111 @@
+tests/test_agent.py::test_intent_classification[Summarize the day-summary] PASSED
+tests/test_agent.py::test_intent_classification[What objects were in the video?-objects] PASSED
+tests/test_agent.py::test_intent_classification[Show all truck events-search] PASSED
+tests/test_agent.py::test_intent_classification[How many times did the blue F150 enter?-count] PASSED
+tests/test_agent.py::test_intent_classification[When did it leave?-entity] PASSED
+tests/test_agent.py::test_intent_classification[Any alerts at night?-alerts] PASSED
+tests/test_agent.py::test_intent_classification[What happened between 2am and 3am?-happened] PASSED
+tests/test_agent.py::test_intent_classification[What is the battery status?-drone] PASSED
+tests/test_agent.py::test_intent_classification[What do you recommend?-recommend] PASSED
+tests/test_agent.py::test_intent_classification[smoke near the warehouse-fallback] PASSED
+tests/test_agent.py::test_one_sentence_summary PASSED                   
+tests/test_agent.py::test_detailed_summary_sections PASSED              
+tests/test_agent.py::test_what_objects_were_in_the_video PASSED         
+tests/test_agent.py::test_count_entries_for_specific_vehicle PASSED     
+tests/test_agent.py::test_follow_up_questions_use_memory PASSED         
+tests/test_agent.py::test_follow_up_after_alerts PASSED                 
+tests/test_agent.py::test_time_window_question PASSED                   
+tests/test_agent.py::test_night_alerts PASSED                           
+tests/test_agent.py::test_recommendations_are_prioritised PASSED        
+tests/test_agent.py::test_semantic_fallback PASSED                      
+tests/test_agent.py::test_unknown_entity_is_handled PASSED              
+tests/test_agent.py::test_langchain_agent_calls_tools_and_answers PASSED
+tests/test_agent.py::test_langchain_tool_errors_are_returned_to_model PASSED
+tests/test_agent.py::test_llm_failure_falls_back_to_offline PASSED      
+tests/test_agent.py::test_context_is_bounded PASSED                     
+tests/test_agent.py::test_tools_parse_targets PASSED                    
+tests/test_agent.py::test_tool_schemas_convert_to_provider_formats PASSED
+tests/test_alerts.py::test_rules_file_is_valid PASSED                   
+tests/test_alerts.py::test_alert_triggered_at_midnight_for_loitering PASSED
+tests/test_alerts.py::test_same_behaviour_in_daytime_is_not_an_alert PASSED
+tests/test_alerts.py::test_explicit_loitering_at_night PASSED           
+tests/test_alerts.py::test_perimeter_breach_is_critical_any_time PASSED 
+tests/test_alerts.py::test_tampering_in_restricted_zone_after_hours PASSED
+tests/test_alerts.py::test_workers_in_warehouse_during_business_hours_ok PASSED
+tests/test_alerts.py::test_smoke_is_critical_safety_alert PASSED        
+tests/test_alerts.py::test_unknown_vs_known_vehicle_at_night PASSED     
+tests/test_alerts.py::test_repeat_vehicle_entry PASSED                  
+tests/test_alerts.py::test_cooldown_deduplicates PASSED                 
+tests/test_alerts.py::test_telemetry_rules PASSED                       
+tests/test_alerts.py::test_time_window_wraps_midnight PASSED            
+tests/test_alerts.py::test_invalid_rules_are_rejected PASSED            
+tests/test_alerts.py::test_natural_language_rule_compiler PASSED        
+tests/test_alerts.py::test_suggested_rule_round_trips_through_yaml PASSED
+tests/test_api.py::test_health_autoloads_demo_day PASSED                
+tests/test_api.py::test_frames_query PASSED                             
+tests/test_api.py::test_search_and_alerts PASSED                        
+tests/test_api.py::test_ask_with_follow_up PASSED                       
+tests/test_api.py::test_ingest_live_frame_raises_alert PASSED           
+tests/test_api.py::test_summary_entities_recommendations_rules PASSED   
+tests/test_api.py::test_scenario_path_traversal_blocked PASSED          
+tests/test_api.py::test_run_and_stream PASSED                           
+tests/test_api.py::test_dashboard_served PASSED                         
+tests/test_api.py::test_property_endpoint PASSED                        
+tests/test_indexing.py::test_show_all_truck_events PASSED               
+tests/test_indexing.py::test_query_by_absolute_time_range PASSED        
+tests/test_indexing.py::test_query_by_time_of_day_wrapping_midnight PASSED
+tests/test_indexing.py::test_combined_filters_apply_to_same_detection PASSED
+tests/test_indexing.py::test_query_by_entity_and_alerts PASSED          
+tests/test_indexing.py::test_fts_keyword_search_with_synonyms PASSED    
+tests/test_indexing.py::test_fts_query_is_injection_safe PASSED         
+tests/test_indexing.py::test_semantic_search_finds_paraphrases PASSED   
+tests/test_indexing.py::test_hybrid_search_ranks_relevant_first PASSED  
+tests/test_indexing.py::test_stats PASSED                               
+tests/test_perception.py::test_truck_logged_correctly PASSED            
+tests/test_perception.py::test_assignment_style_short_description PASSED
+tests/test_perception.py::test_model_implies_vehicle_type_without_noun PASSED
+tests/test_perception.py::test_person_with_clothing_and_action PASSED   
+tests/test_perception.py::test_role_and_clothing PASSED                 
+tests/test_perception.py::test_groups_are_counted PASSED                
+tests/test_perception.py::test_most_relevant_action_wins PASSED         
+tests/test_perception.py::test_zone_names_are_not_read_as_verbs PASSED  
+tests/test_perception.py::test_ambiguous_model_needs_make PASSED        
+tests/test_perception.py::test_empty_and_negated_scenes PASSED          
+tests/test_perception.py::test_hazard_detection PASSED                  
+tests/test_perception.py::test_vehicle_cues PASSED                      
+tests/test_perception.py::test_llm_analyzer_uses_structured_output_and_falls_back PASSED
+tests/test_pipeline.py::test_expected_sample_log_line PASSED            
+tests/test_pipeline.py::test_expected_sample_alert PASSED               
+tests/test_pipeline.py::test_exact_alert_set_no_false_positives PASSED  
+tests/test_pipeline.py::test_blue_f150_entered_twice PASSED             
+tests/test_pipeline.py::test_entities_persisted PASSED                  
+tests/test_pipeline.py::test_realtime_latency_is_small PASSED           
+tests/test_pipeline.py::test_assignment_text_feed PASSED                
+tests/test_pipeline.py::test_jsonl_audit_sink PASSED                    
+tests/test_pipeline.py::test_broken_sink_does_not_stop_pipeline PASSED  
+tests/test_property_and_simulation.py::test_zone_resolution_round_trip PASSED
+tests/test_property_and_simulation.py::test_perimeter_band_and_geofence PASSED
+tests/test_property_and_simulation.py::test_zone_aliases PASSED         
+tests/test_property_and_simulation.py::test_known_vehicle_list PASSED   
+tests/test_property_and_simulation.py::test_json_scenario_loads_sorted PASSED
+tests/test_property_and_simulation.py::test_txt_scenario_matches_assignment_format PASSED
+tests/test_property_and_simulation.py::test_txt_scenario_rejects_bad_lines PASSED
+tests/test_property_and_simulation.py::test_scenario_validation PASSED  
+tests/test_property_and_simulation.py::test_telemetry_simulation PASSED 
+tests/test_property_and_simulation.py::test_generator_is_deterministic_and_sized PASSED
+tests/test_tracking.py::test_same_vehicle_enters_twice_in_a_day PASSED  
+tests/test_tracking.py::test_consecutive_entering_frames_count_once PASSED
+tests/test_tracking.py::test_generic_detection_is_refined PASSED        
+tests/test_tracking.py::test_conflicting_attributes_are_different_entities PASSED
+tests/test_tracking.py::test_dwell_time_accumulates_and_resets PASSED   
+tests/test_tracking.py::test_people_are_not_merged_on_different_descriptions PASSED
+tests/test_tracking.py::test_anonymous_person_matches_only_nearby_in_time_and_zone PASSED
+tests/test_tracking.py::test_prune_bounds_memory PASSED                 
+tests/test_video_and_scale.py::test_keyframes_skip_static_footage PASSED
+tests/test_video_and_scale.py::test_heartbeat_keyframes PASSED          
+tests/test_video_and_scale.py::test_video_to_index_end_to_end PASSED    
+tests/test_video_and_scale.py::test_vlm_analyzer_captions_image_frames PASSED
+tests/test_video_and_scale.py::test_scalability_benchmark PASSED        
+tests/test_vlm_optional.py::test_vlm_adapters_with_tiny_models PASSED   
+============================= 109 passed in 7.75s ==============================
+Python 3.11.18

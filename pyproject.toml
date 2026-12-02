@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drone-security-agent"
+version = "1.0.0"
+description = "Drone Security Analyst Agent: telemetry + video frame analysis, alerts, frame indexing and an analyst agent"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "pydantic>=2.6,<3", "PyYAML>=6.0", "python-dotenv>=1.0", "numpy>=1.26", "scipy>=1.11",
+  "scikit-learn>=1.4", "opencv-python-headless>=4.8", "langchain-core>=0.3", "fastapi>=0.110", "uvicorn>=0.27",
+]
+
+[project.optional-dependencies]
+llm = ["langchain-openai>=0.2", "langchain-anthropic>=0.3", "langchain-ollama>=0.2"]
+vlm = ["torch>=2.2", "transformers>=4.40", "pillow>=10.0"]
+dev = ["pytest>=8.0", "httpx>=0.27", "ruff>=0.5"]
+
+[project.scripts]
+dsa = "dsa.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["dsa*"]
+
+[tool.setuptools.package-data]
+dsa = ["api/static/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["B008", "B905", "UP007", "UP045"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/build_report.py" = ["E501", "UP031"]  # long prose strings in the report content

@@ -1,0 +1,31 @@
+SUMMARY
+  Across 54 frames (00:00-23:50) the drone tracked 7 vehicles, 9 people, 4 animals and raised 11 alerts (3 critical), most notably a perimeter breach at 02:30 (Perimeter Fence), a break-in attempt at 02:31 (Warehouse) and smoke/fire at 19:40 (Warehouse); the Blue Ford F-150 entered 2 times.
+
+KEY INCIDENTS (high/critical)
+  00:01 [HIGH] Person in dark hoodie loitering at Main Gate, 00:01.
+  02:30 [CRITICAL] Perimeter breach: Person in black jacket climbing at Perimeter Fence, 02:30.
+  02:31 [CRITICAL] Possible break-in: Person in black jacket tampering with an entrance at Warehouse, 02:31.
+  02:31 [HIGH] Person in black jacket in restricted area (Warehouse) after hours, 02:31.
+  19:40 [CRITICAL] Safety hazard: smoke detected at Warehouse, 19:40.
+  21:30 [HIGH] Geofence breach: drone left the property boundary at 21:30.
+  21:31 [HIGH] Altitude violation: drone at 135 m at 21:31.
+  22:51 [HIGH] Black car idling at Perimeter Fence for 6m 30s, 22:51.
+
+NOTABLE ENTITIES
+  VEH-002 Blue Ford F-150: 9 sightings 07:45-17:21, entered 2x
+  PER-002 Person in black jacket: 5 sightings 02:30-02:33
+  PER-001 Person in dark hoodie: 4 sightings 00:00-00:02
+  VEH-007 Black car: 4 sightings 22:45-22:55
+  VEH-003 White van: 3 sightings 08:30-08:33, entered 1x
+  VEH-001 White Toyota Innova: 2 sightings 01:30-20:15, entered 1x
+  PER-003 Person (guard): 2 sightings 06:30-06:30
+  OBJ-001 Package: 2 sightings 08:31-08:32
+
+TIMELINE BY PERIOD
+  Night     00:00-05:59: 17 frames, 4 alerts; Person in black jacket, Person in dark hoodie, White Toyota Innova, Fox
+  Morning   06:00-11:59: 14 frames, 0 alerts; Blue Ford F-150, White van, Person (guard), Package
+  Afternoon 12:00-17:59: 9 frames, 1 alerts; Blue Ford F-150, Person (gardener), Red Honda Civic, 2 people
+  Evening   18:00-23:59: 14 frames, 6 alerts; Black car, Smoke, Dog, Person (worker)
+
+DRONE HEALTH
+  battery min 18% at 19:01, max altitude 135.0 m at 21:31 (limit 120 m), geofence breaches: 21:30

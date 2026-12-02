@@ -1,0 +1,6 @@
+# Optional: real video with a vision-language model (BLIP captioning + CLIP tags).
+# CPU works (about 1-2 s per keyframe); a CUDA GPU is much faster.
+-r requirements.txt
+torch>=2.2
+transformers>=4.40
+pillow>=10.0

@@ -1,0 +1,64 @@
+Drone Security Analyst Agent | scenario: data/scenarios/day_scenario.json | analyzer: text | agent: offline (rule-based)
+Index: data/dsa.db  Audit log: logs/events.jsonl
+
+00:00:20  LOG   Person in dark hoodie standing at Main Gate, 00:00 (first sighting).
+00:00:50  LOG   Person in dark hoodie looking in at Main Gate, 00:00.
+00:01:25  LOG   Person in dark hoodie loitering at Main Gate, 00:01 (present 1m 05s).
+00:01:25  ALERT HIGH     Person in dark hoodie loitering at Main Gate, 00:01.
+00:02:10  LOG   Person in dark hoodie left via Main Gate, 00:02 (present 1m 50s).
+01:30:10  LOG   White Toyota Innova parked at Parking Lot, 01:30 (first sighting).
+01:32:00  LOG   Fox walking at Perimeter Fence, 01:32 (first sighting).
+02:30:15  LOG   Person in black jacket climbing at Perimeter Fence, 02:30 (first sighting).
+02:30:15  ALERT CRITICAL Perimeter breach: Person in black jacket climbing at Perimeter Fence, 02:30.
+02:30:50  LOG   Person in black jacket running at Backyard, 02:30.
+02:31:20  LOG   Person in black jacket tampering with an entrance at Warehouse, 02:31.
+02:31:20  ALERT CRITICAL Possible break-in: Person in black jacket tampering with an entrance at Warehouse, 02:31.
+02:31:20  ALERT HIGH     Person in black jacket in restricted area (Warehouse) after hours, 02:31.
+02:32:00  LOG   Person in black jacket running at Warehouse, 02:32.
+02:33:10  LOG   Person in black jacket climbing at Perimeter Fence, 02:33.
+04:00:10  LOG   Deer grazing at Backyard, 04:00 (first sighting).
+06:30:00  LOG   Person (guard) opening Main Gate, 06:30 (first sighting).
+06:30:40  LOG   Person (guard) walking at Driveway, 06:30.
+07:45:10  LOG   Blue Ford F-150 entered at Main Gate, 07:45 (entry #1 today, first sighting).
+07:45:50  LOG   Blue Ford F-150 driving at Driveway, 07:45.
+07:46:40  LOG   Blue Ford F-150 parked at Garage, 07:46.
+07:47:30  LOG   Person in grey jacket walking at Garage, 07:47 (first sighting).
+07:47:30  LOG   Blue Ford F-150 spotted at Garage, 07:47.
+08:30:00  LOG   White van entered at Main Gate, 08:30 (entry #1 today, first sighting).
+08:30:40  LOG   White van parked at Driveway, 08:30.
+08:31:10  LOG   Person (courier) in yellow vest carrying an item at Driveway, 08:31 (first sighting).
+08:31:10  LOG   Package spotted at Driveway, 08:31 (first sighting).
+08:32:30  LOG   Package delivered at Driveway, 08:32 (present 1m 20s).
+08:33:20  LOG   White van left via Main Gate, 08:33.
+09:15:00  LOG   Silver Honda City entered at Parking Lot, 09:15 (entry #1 today, first sighting).
+10:00:00  LOG   2 people (worker) working at Warehouse, 10:00 (first sighting).
+10:01:00  LOG   Forklift moving at Warehouse, 10:01 (first sighting).
+12:00:00  LOG   Blue Ford F-150 spotted at Garage, 12:00.
+13:20:00  LOG   Person (gardener) working at Backyard, 13:20 (first sighting).
+14:10:00  LOG   Blue Ford F-150 driving at Garage, 14:10.
+14:10:40  LOG   Blue Ford F-150 left via Main Gate, 14:10.
+15:30:00  LOG   Red Honda Civic passing by Main Gate, 15:30 (first sighting).
+16:05:00  LOG   2 people walking at Parking Lot, 16:05 (first sighting).
+16:05:00  LOG   Silver Honda City spotted at Parking Lot, 16:05.
+17:20:00  LOG   Blue Ford F-150 entered at Main Gate, 17:20 (entry #2 today).
+17:20:00  ALERT LOW      Blue Ford F-150 entered 2 times today (latest 17:20).
+17:21:00  LOG   Blue Ford F-150 parked at Garage, 17:21.
+18:05:00  LOG   Dog running at Backyard, 18:05 (first sighting).
+19:01:00  ALERT MEDIUM   Drone battery low (18%) at 19:01; returning to dock.
+19:40:00  LOG   Smoke rising at Warehouse, 19:40 (first sighting).
+19:40:00  ALERT CRITICAL Safety hazard: smoke detected at Warehouse, 19:40.
+19:40:40  LOG   Smoke rising at Warehouse, 19:40.
+19:40:40  LOG   Person (worker) inspecting at Warehouse, 19:40 (first sighting).
+20:15:00  LOG   White Toyota Innova entered at Parking Lot, 20:15 (entry #1 today).
+21:30:00  ALERT HIGH     Geofence breach: drone left the property boundary at 21:30.
+21:31:00  ALERT HIGH     Altitude violation: drone at 135 m at 21:31.
+22:45:00  LOG   Black car parked at Perimeter Fence, 22:45 (first sighting).
+22:45:00  ALERT MEDIUM   Unknown vehicle at night: Black car at Perimeter Fence, 22:45.
+22:48:00  LOG   Black car idling at Perimeter Fence, 22:48 (present 3 min).
+22:51:30  LOG   Black car idling at Perimeter Fence, 22:51 (present 6m 30s).
+22:51:30  ALERT HIGH     Black car idling at Perimeter Fence for 6m 30s, 22:51.
+22:55:00  LOG   Black car left via Perimeter Fence, 22:55 (present 10 min).
+23:50:00  LOG   Cat walking at Backyard, 23:50 (first sighting).
+
+Processed 54 frames -> 47 detections, 11 alerts in 0.037s (1467.5 frames/s, mean latency 0.628 ms)
+Summary: Across 54 frames (00:00-23:50) the drone tracked 7 vehicles, 9 people, 4 animals and raised 11 alerts (3 critical), most notably a perimeter breach at 02:30 (Perimeter Fence), a break-in attempt at 02:31 (Warehouse) and smoke/fire at 19:40 (Warehouse); the Blue Ford F-150 entered 2 times.

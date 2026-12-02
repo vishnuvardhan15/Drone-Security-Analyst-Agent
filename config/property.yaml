@@ -1,0 +1,72 @@
+# Property map used by the simulator, the zone resolver and the alert rules.
+# Coordinates are LOCAL metres relative to `origin` (x = east, y = north).
+# The simulator converts them to lat/lon; the pipeline converts telemetry
+# lat/lon back to local metres to work out which zone the drone is over.
+
+name: "Greenfield Residence & Warehouse"
+origin:
+  lat: 12.971600
+  lon: 77.594600
+
+# Max legal / policy flight altitude for the docked drone (metres AGL)
+max_altitude_m: 120
+
+# Property boundary polygon (local metres). Telemetry outside it = geofence breach.
+geofence:
+  - [-100, -70]
+  - [100, -70]
+  - [100, 70]
+  - [-100, 70]
+
+# Width of the band just inside the boundary that counts as "perimeter_fence"
+perimeter_band_m: 10
+
+zones:
+  main_gate:
+    display: "Main Gate"
+    center: [0, -58]
+    radius_m: 12
+    aliases: ["main gate", "front gate", "main entrance", "entry gate", "gate", "entrance"]
+    entry_point: true
+  driveway:
+    display: "Driveway"
+    center: [0, -38]
+    radius_m: 14
+    aliases: ["driveway", "drive way"]
+  parking_lot:
+    display: "Parking Lot"
+    center: [-55, -40]
+    radius_m: 24
+    aliases: ["parking lot", "parking area", "car park"]
+  garage:
+    display: "Garage"
+    center: [45, -30]
+    radius_m: 18
+    aliases: ["garage"]
+  warehouse:
+    display: "Warehouse"
+    center: [60, 30]
+    radius_m: 28
+    restricted: true
+    aliases: ["warehouse", "loading dock", "loading bay", "storage building", "storeroom"]
+  backyard:
+    display: "Backyard"
+    center: [-50, 35]
+    radius_m: 28
+    aliases: ["backyard", "back yard", "garden", "lawn", "pool"]
+  perimeter_fence:
+    display: "Perimeter Fence"
+    center: [-98, 0]
+    radius_m: 0           # resolved by the perimeter band, not by radius
+    aliases: ["perimeter fence", "perimeter wall", "boundary wall", "fence line", "fence", "perimeter", "wall"]
+  drone_dock:
+    display: "Drone Dock"
+    center: [-85, -60]
+    radius_m: 6
+    aliases: ["drone dock", "docking station"]
+
+# Vehicles that belong to the property (residents / staff). Used by rules such
+# as "unknown vehicle at night" so known vehicles do not raise alerts.
+known_vehicles:
+  - {color: white, make: toyota, model: innova, owner: "Resident"}
+  - {color: silver, make: honda, model: city, owner: "Warehouse manager"}

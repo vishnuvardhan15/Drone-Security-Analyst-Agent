@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drone Security Analyst Agent</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --panel2: #1c232d; --line: #2a323d; --text: #e6edf3; --muted: #8b98a8;
+    --accent: #4cc2ff; --ok: #3fb950; --low: #58a6ff; --medium: #d29922; --high: #f0883e; --critical: #f85149;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 22px; border-bottom: 1px solid var(--line); background: #0b0f14; position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 17px; margin: 0; letter-spacing: .2px; }
+  header h1 span { color: var(--accent); }
+  .pill { font: 12px var(--mono); padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+  .pill.live { color: var(--critical); border-color: var(--critical); animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: .45; } }
+  .spacer { flex: 1; }
+  button, select, input { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 7px; padding: 7px 11px; }
+  button { cursor: pointer; }
+  button.primary { background: #1f6feb; border-color: #1f6feb; font-weight: 600; }
+  button:hover { filter: brightness(1.15); }
+  button:disabled { opacity: .5; cursor: default; }
+  main { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; padding: 16px 22px 30px; }
+  .tiles { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .tile .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+  .tile .v { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .tile .v small { font-size: 13px; color: var(--muted); font-weight: 400; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; min-height: 0; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); margin: 0; padding: 11px 14px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+  .card h2 .r { margin-left: auto; text-transform: none; letter-spacing: 0; }
+  .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .feed { height: 330px; overflow: auto; font: 12.5px/1.6 var(--mono); padding: 8px 12px; }
+  .feed div { white-space: pre-wrap; border-left: 3px solid transparent; padding-left: 8px; }
+  .feed .t { color: var(--muted); }
+  .feed .entry { border-color: var(--ok); }
+  .feed .exit { border-color: #a371f7; }
+  .feed .alert { font-weight: 600; }
+  .sev-critical { color: var(--critical); } .sev-high { color: var(--high); } .sev-medium { color: var(--medium); } .sev-low { color: var(--low); }
+  .feed .alert.sev-critical { background: rgba(248,81,73,.12); border-color: var(--critical); }
+  .feed .alert.sev-high { border-color: var(--high); } .feed .alert.sev-medium { border-color: var(--medium); } .feed .alert.sev-low { border-color: var(--low); }
+  .alerts { max-height: 300px; overflow: auto; }
+  .alert-row { display: grid; grid-template-columns: 48px 76px 1fr; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--line); align-items: start; }
+  .alert-row:last-child { border-bottom: 0; }
+  .badge { font: 600 11px var(--mono); text-transform: uppercase; padding: 2px 6px; border-radius: 4px; text-align: center; color: #0d1117; }
+  .badge.critical { background: var(--critical); } .badge.high { background: var(--high); } .badge.medium { background: var(--medium); } .badge.low { background: var(--low); } .badge.info { background: var(--muted); }
+  .muted { color: var(--muted); }
+  .mono { font-family: var(--mono); }
+  .map-wrap { padding: 10px; }
+  svg text { font: 11px system-ui, sans-serif; fill: var(--muted); }
+  .zone { fill: rgba(76,194,255,.07); stroke: rgba(76,194,255,.45); }
+  .zone.restricted { fill: rgba(240,136,62,.08); stroke: rgba(240,136,62,.6); stroke-dasharray: 4 3; }
+  .zone.flash { fill: rgba(248,81,73,.35); stroke: var(--critical); }
+  .fence { fill: none; stroke: #4b5563; stroke-width: 2; }
+  .drone { fill: var(--accent); filter: drop-shadow(0 0 6px var(--accent)); transition: cx .6s, cy .6s; }
+  .chat { display: flex; flex-direction: column; height: 460px; }
+  .msgs { flex: 1; overflow: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { padding: 9px 12px; border-radius: 9px; max-width: 95%; white-space: pre-wrap; font-size: 13px; }
+  .msg.user { align-self: flex-end; background: #1f6feb; }
+  .msg.bot { align-self: flex-start; background: var(--panel2); border: 1px solid var(--line); font-family: var(--mono); font-size: 12px; }
+  .msg .meta { display: block; margin-top: 6px; color: var(--muted); font-size: 11px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; }
+  .chip { font-size: 12px; padding: 4px 9px; border-radius: 99px; background: transparent; }
+  .ask { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); }
+  .ask input { flex: 1; }
+  .summary { padding: 12px 14px; font-size: 14px; }
+  .search-bar { display: flex; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .search-bar input { flex: 1; min-width: 160px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; position: sticky; top: 0; background: var(--panel); }
+  .scroll { max-height: 330px; overflow: auto; }
+  .full { grid-column: 1 / -1; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } .tiles { grid-template-columns: repeat(2, 1fr); } .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛸 Drone Security <span>Analyst Agent</span></h1>
+  <span class="pill" id="status">idle</span>
+  <span class="pill" id="backend">agent: …</span>
+  <div class="spacer"></div>
+  <select id="scenario" title="scenario"></select>
+  <select id="speed" title="replay speed">
+    <option value="300">300×</option><option value="1200" selected>1200×</option><option value="6000">6000×</option>
+  </select>
+  <button class="primary" id="replay">▶ Replay live</button>
+  <button id="instant" title="process the whole scenario instantly">⚡ Load instantly</button>
+</header>
+
+<main>
+  <section class="tiles">
+    <div class="tile"><div class="k">Frames analysed</div><div class="v" id="t-frames">0</div></div>
+    <div class="tile"><div class="k">Detections</div><div class="v" id="t-det">0</div></div>
+    <div class="tile"><div class="k">Tracked entities</div><div class="v" id="t-ent">0</div></div>
+    <div class="tile"><div class="k">Alerts</div><div class="v" id="t-alerts">0 <small id="t-crit"></small></div></div>
+    <div class="tile"><div class="k">Drone</div><div class="v" id="t-drone">– <small></small></div></div>
+  </section>
+
+  <div class="col">
+    <div class="card">
+      <h2>Live feed <span class="r muted mono" id="clock">--:--:--</span></h2>
+      <div class="feed" id="feed"></div>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h2>Property map <span class="r muted">drone position &amp; alert zones</span></h2>
+        <div class="map-wrap"><svg id="map" viewBox="0 0 440 320" width="100%"></svg></div>
+      </div>
+      <div class="card">
+        <h2>Alerts <span class="r muted" id="alert-count"></span></h2>
+        <div class="alerts" id="alerts"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card">
+      <h2>Summary</h2>
+      <div class="summary" id="summary">–</div>
+    </div>
+    <div class="card chat">
+      <h2>Ask the analyst agent <span class="r muted">follow-ups supported</span></h2>
+      <div class="msgs" id="msgs"></div>
+      <div class="chips" id="chips"></div>
+      <form class="ask" id="ask-form">
+        <input id="q" placeholder="e.g. How many times did the blue F150 enter?" autocomplete="off" maxlength="500">
+        <button class="primary">Ask</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card full">
+    <h2>Frame index <span class="r muted">SQLite · FTS5 · TF-IDF hybrid search</span></h2>
+    <form class="search-bar" id="search-form">
+      <input id="sq" placeholder="search frames: 'truck', 'person near fence at night', 'smoke'…" maxlength="200">
+      <select id="smode"><option value="hybrid">hybrid</option><option value="semantic">semantic</option><option value="keyword">keyword</option><option value="object">object type</option></select>
+      <button class="primary">Search</button>
+    </form>
+    <div class="scroll"><table><thead><tr><th>#</th><th>Time</th><th>Zone</th><th>Description</th><th>Objects</th><th></th></tr></thead><tbody id="results"></tbody></table></div>
+  </div>
+
+  <div class="card full">
+    <h2>Tracked entities</h2>
+    <div class="scroll"><table><thead><tr><th>ID</th><th>Entity</th><th>Category</th><th>Sightings</th><th>First – last seen</th><th>Entries</th></tr></thead><tbody id="entities"></tbody></table></div>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const api = async (path, opts) => {
+  const r = await fetch(path, opts);
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
+  return r.json();
+};
+let PROP = null, counts = {frames: 0, det: 0, alerts: 0, crit: 0}, es = null;
+
+// ---------------------------------------------------------------- map
+const toLocal = (lat, lon) => {
+  const R = 6371000, o = PROP.origin, rad = Math.PI / 180;
+  return [ (lon - o.lon) * rad * R * Math.cos(o.lat * rad), (lat - o.lat) * rad * R ];
+};
+function project([x, y]) {  // property metres -> svg px (property spans -100..100 x -70..70, plus margin)
+  return [220 + x * 2.0, 160 - y * 2.0];
+}
+function drawMap() {
+  const svg = $("map");
+  const fence = PROP.geofence.map((p) => project(p).join(",")).join(" ");
+  let html = `<polygon class="fence" points="${fence}"/>`;
+  for (const z of PROP.zones) {
+    if (z.radius_m <= 0) continue;
+    const [cx, cy] = project(z.center);
+    html += `<circle id="zone-${z.id}" class="zone ${z.restricted ? "restricted" : ""}" cx="${cx}" cy="${cy}" r="${z.radius_m * 2}"/>`;
+    html += `<text x="${cx}" y="${cy + 4}" text-anchor="middle">${esc(z.display)}</text>`;
+  }
+  const [fx, fy] = project([-100, 0]);
+  html += `<text x="${fx + 6}" y="${fy}" transform="rotate(-90 ${fx + 6} ${fy})" text-anchor="middle">Perimeter fence</text>`;
+  html += `<circle id="drone" class="drone" cx="-20" cy="-20" r="6"/>`;
+  svg.innerHTML = html;
+}
+function moveDrone(tel) {
+  if (!PROP) return;
+  const [cx, cy] = project(toLocal(tel.lat, tel.lon));
+  const d = $("drone"); d.setAttribute("cx", cx); d.setAttribute("cy", cy);
+}
+function flashZone(zone) {
+  const el = $("zone-" + zone);
+  if (!el) return;
+  el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 2500);
+}
+
+// ---------------------------------------------------------------- feed
+function addFeed(ts, text, cls) {
+  const feed = $("feed"), div = document.createElement("div");
+  div.className = cls; div.innerHTML = `<span class="t">${esc(ts.slice(11, 19))}</span>  ${esc(text)}`;
+  feed.appendChild(div); feed.scrollTop = feed.scrollHeight;
+}
+function addAlertRow(a, prepend = true) {
+  const row = document.createElement("div");
+  row.className = "alert-row";
+  row.innerHTML = `<span class="mono muted">${esc((a.ts || "").slice(11, 16) || a.time)}</span><span class="badge ${a.severity}">${a.severity}</span><span>${esc(a.message)}</span>`;
+  const box = $("alerts");
+  prepend ? box.prepend(row) : box.appendChild(row);
+}
+function setTiles(t) {
+  $("t-frames").textContent = counts.frames; $("t-det").textContent = counts.det;
+  $("t-alerts").firstChild.textContent = counts.alerts + " ";
+  $("t-crit").textContent = counts.crit ? `${counts.crit} critical` : "";
+  $("alert-count").textContent = `${counts.alerts} total`;
+  if (t) $("t-drone").innerHTML = `${Math.round(t.battery_pct)}% <small>${Math.round(t.altitude_m)} m · ${esc(t.mode)}</small>`;
+}
+
+// ---------------------------------------------------------------- replay
+function replay() {
+  if (es) es.close();
+  $("feed").innerHTML = ""; $("alerts").innerHTML = ""; $("results").innerHTML = "";
+  counts = {frames: 0, det: 0, alerts: 0, crit: 0}; setTiles();
+  $("status").textContent = "● LIVE"; $("status").classList.add("live");
+  $("replay").disabled = $("instant").disabled = true;
+  es = new EventSource(`/api/stream?scenario=${encodeURIComponent($("scenario").value)}&speed=${$("speed").value}`);
+  es.addEventListener("frame", (ev) => {
+    const r = JSON.parse(ev.data);
+    counts.frames++; counts.det += r.detections.length;
+    $("clock").textContent = r.frame.ts.slice(11, 19);
+    moveDrone(r.telemetry);
+    if (!r.logs.length) addFeed(r.frame.ts, `frame #${r.frame.frame_id}: ${r.frame.description}`, "muted");
+    for (const l of r.logs) {
+      if (l.kind === "alert") continue;
+      addFeed(l.ts, l.message, l.kind);
+    }
+    for (const a of r.alerts) {
+      counts.alerts++; if (a.severity === "critical") counts.crit++;
+      addFeed(a.ts, `ALERT [${a.severity.toUpperCase()}] ${a.message}`, `alert sev-${a.severity}`);
+      addAlertRow(a); flashZone(a.zone);
+    }
+    setTiles(r.telemetry);
+  });
+  es.addEventListener("done", (ev) => {
+    es.close(); es = null;
+    $("summary").textContent = JSON.parse(ev.data).summary;
+    $("status").textContent = "replay complete"; $("status").classList.remove("live");
+    $("replay").disabled = $("instant").disabled = false;
+    refreshAll();
+  });
+  es.onerror = () => { if (es) { es.close(); es = null; } $("status").textContent = "stream closed"; $("status").classList.remove("live"); $("replay").disabled = $("instant").disabled = false; };
+}
+async function instant() {
+  $("status").textContent = "processing…";
+  try {
+    await api("/api/run", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({scenario: $("scenario").value})});
+    await refreshAll(true);
+    $("status").textContent = "loaded";
+  } catch (e) { $("status").textContent = "error: " + e.message; }
+}
+
+// ---------------------------------------------------------------- data
+async function refreshAll(rebuildFeed = false) {
+  const [stats, alerts, ents, summary, tel] = await Promise.all([
+    api("/api/stats"), api("/api/alerts"), api("/api/entities"), api("/api/summary"), api("/api/telemetry?limit=100000")]);
+  counts = {frames: stats.frames, det: stats.detections, alerts: stats.alerts, crit: stats.alerts_by_severity.critical || 0};
+  setTiles(tel[tel.length - 1]);
+  $("t-ent").textContent = stats.entities;
+  $("summary").textContent = summary.summary;
+  $("alerts").innerHTML = ""; alerts.slice().reverse().forEach((a) => addAlertRow({...a, ts: ""}, false));
+  if (tel.length) moveDrone(tel[tel.length - 1]);
+  const rows = [];
+  for (const [cat, items] of Object.entries(ents)) for (const e of items)
+    rows.push(`<tr><td class="mono">${esc(e.entity_id)}</td><td>${esc(e.label)}</td><td>${esc(cat)}</td><td>${e.sightings}</td><td class="mono">${esc(e.first_seen)} – ${esc(e.last_seen)}</td><td>${e.entries || ""}</td></tr>`);
+  $("entities").innerHTML = rows.join("");
+  if (rebuildFeed) {
+    $("feed").innerHTML = "";
+    const frames = await api("/api/frames?limit=5000");
+    frames.forEach((f) => addFeed(f.ts, `#${f.frame_id} ${f.zone}: ${f.description}`, f.alerts ? "alert sev-high" : ""));
+  }
+}
+async function doSearch(ev) {
+  ev && ev.preventDefault();
+  const q = $("sq").value.trim(), mode = $("smode").value;
+  let rows;
+  if (mode === "object") rows = await api(`/api/frames?object=${encodeURIComponent(q)}&limit=500`);
+  else if (q) rows = await api(`/api/search?q=${encodeURIComponent(q)}&mode=${mode}&limit=25`);
+  else rows = await api(`/api/frames?limit=500`);
+  $("results").innerHTML = rows.map((f) => `<tr><td class="mono">${f.frame_id}</td><td class="mono">${esc(f.time)}</td><td>${esc(f.zone)}</td><td>${esc(f.description)}</td><td class="muted">${esc(f.objects.join(", "))}</td><td>${f.alerts ? '<span class="badge high">alert</span>' : (f.score ? `<span class="muted mono">${f.score}</span>` : "")}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">no matching frames</td></tr>`;
+}
+
+// ---------------------------------------------------------------- chat
+const SUGGESTIONS = ["Summarize the day", "What objects were in the video?", "Show all truck events", "When did it leave?",
+  "How many times did the blue F150 enter?", "Any alerts at night?", "Where did the person in black jacket go?", "What do you recommend?"];
+function bubble(text, cls, meta) {
+  const d = document.createElement("div"); d.className = "msg " + cls;
+  d.innerHTML = esc(text) + (meta ? `<span class="meta">${esc(meta)}</span>` : "");
+  $("msgs").appendChild(d); $("msgs").scrollTop = $("msgs").scrollHeight;
+}
+async function ask(q) {
+  if (!q) return;
+  bubble(q, "user"); $("q").value = "";
+  try {
+    const a = await api("/api/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question: q, session_id: "web"})});
+    const ev = a.evidence_frames.length ? ` · frames ${a.evidence_frames.slice(0, 8).join(", ")}${a.evidence_frames.length > 8 ? "…" : ""}` : "";
+    bubble(a.answer, "bot", `${a.mode} · ${a.intent} · tools: ${a.tool_calls.join(", ") || "-"}${ev}`);
+  } catch (e) { bubble("Error: " + e.message, "bot"); }
+}
+
+// ---------------------------------------------------------------- init
+(async function init() {
+  $("replay").onclick = replay; $("instant").onclick = instant;
+  $("search-form").onsubmit = doSearch;
+  $("ask-form").onsubmit = (e) => { e.preventDefault(); ask($("q").value.trim()); };
+  $("chips").innerHTML = SUGGESTIONS.map((s) => `<button class="chip" type="button">${esc(s)}</button>`).join("");
+  $("chips").querySelectorAll("button").forEach((b) => (b.onclick = () => ask(b.textContent)));
+  const [health, scen] = await Promise.all([api("/api/health"), api("/api/scenarios")]);
+  $("backend").textContent = "agent: " + health.agent;
+  $("scenario").innerHTML = scen.map((s) => `<option ${s === "day_scenario.json" ? "selected" : ""}>${esc(s)}</option>`).join("");
+  PROP = await api("/api/property"); drawMap();
+  await refreshAll(true);
+  doSearch();
+})();
+</script>
+</body>
+</html>

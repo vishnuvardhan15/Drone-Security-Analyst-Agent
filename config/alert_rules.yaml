@@ -1,0 +1,134 @@
+# Security & safety alert rules for the Drone Security Analyst Agent.
+#
+# AI-assisted component: the first draft of this rule set was generated with
+# Claude from the prompt "propose alert rules for a docked drone patrolling a
+# residence + warehouse: intrusions, loitering, after-hours access, vehicles,
+# safety hazards and drone health; express them as declarative conditions".
+# The draft was then reviewed, thresholds tuned against the demo scenario,
+# and every rule is covered by tests in tests/test_alerts.py.
+#
+# Times are local property time. Windows such as 22:00-05:00 wrap midnight.
+# Message placeholders: {label} {zone} {time} {dwell} {entries} {object}
+#                       {action} {count} {battery} {altitude}
+
+rules:
+  # ------------------------------------------------------------ intrusion
+  - id: perimeter_breach
+    description: Someone climbing the fence or wall
+    severity: critical
+    when:
+      categories: [person]
+      actions: [climb]
+    message: "Perimeter breach: {label} climbing at {zone}, {time}."
+    cooldown_minutes: 10
+    recommendation: "Dispatch security to the breach point immediately and review footage of the fence line."
+
+  - id: tampering
+    description: Someone forcing or trying a door, lock or window
+    severity: critical
+    when:
+      categories: [person]
+      actions: [tamper]
+    message: "Possible break-in: {label} tampering with an entrance at {zone}, {time}."
+    cooldown_minutes: 10
+    recommendation: "Notify security/police, keep the drone on the subject and lock down the building."
+
+  - id: night_loitering
+    description: Person lingering near an entry point or the perimeter at night
+    severity: high
+    when:
+      categories: [person]
+      zones: [main_gate, perimeter_fence, driveway]
+      time_window: {start: "22:00", end: "05:00"}
+    any_of:
+      - actions: [loiter]
+      - min_dwell_seconds: 60
+    message: "{label} loitering at {zone}, {time}."
+    cooldown_minutes: 15
+    recommendation: "Activate gate lights / speaker warning and increase night patrols over the main gate."
+
+  - id: restricted_zone_after_hours
+    description: Person inside a restricted zone outside business hours
+    severity: high
+    when:
+      categories: [person]
+      restricted_zone: true
+      time_window: {start: "20:00", end: "06:00"}
+    message: "{label} in restricted area ({zone}) after hours, {time}."
+    cooldown_minutes: 15
+    recommendation: "Verify whether staff are authorised to be on site; otherwise escalate to security."
+
+  # ------------------------------------------------------------- vehicles
+  - id: unknown_vehicle_night
+    description: Vehicle that is not on the known-vehicle list seen at night
+    severity: medium
+    when:
+      categories: [vehicle]
+      unknown_vehicle: true
+      time_window: {start: "22:00", end: "05:00"}
+    message: "Unknown vehicle at night: {label} at {zone}, {time}."
+    cooldown_minutes: 60
+    recommendation: "Capture the licence plate on the next pass and compare with the visitor log."
+
+  - id: vehicle_loitering
+    description: Unknown vehicle idling near the gate or fence after dark
+    severity: high
+    when:
+      categories: [vehicle]
+      unknown_vehicle: true
+      zones: [perimeter_fence, main_gate]
+      time_window: {start: "20:00", end: "06:00"}
+      min_dwell_seconds: 300
+    message: "{label} idling at {zone} for {dwell}, {time}."
+    cooldown_minutes: 30
+    recommendation: "Possible surveillance of the property: keep the drone overhead and record the plate."
+
+  - id: repeat_vehicle_entry
+    description: Same unknown vehicle entering several times in one day
+    severity: low
+    when:
+      categories: [vehicle]
+      unknown_vehicle: true
+      entry_event: true
+      min_entries_today: 2
+    message: "{label} entered {entries} times today (latest {time})."
+    cooldown_minutes: 0
+    recommendation: "If this vehicle is a regular visitor, add it to known_vehicles to reduce noise."
+
+  # --------------------------------------------------------------- safety
+  - id: fire_smoke
+    description: Smoke, fire or flooding detected
+    severity: critical
+    when:
+      categories: [hazard]
+    message: "Safety hazard: {object} detected at {zone}, {time}."
+    cooldown_minutes: 30
+    recommendation: "Call the fire service, alert occupants and keep the drone streaming the affected area."
+
+  # ---------------------------------------------------------- drone health
+  - id: low_battery
+    description: Drone battery below safe threshold
+    scope: telemetry
+    severity: medium
+    battery_below: 20
+    message: "Drone battery low ({battery}%) at {time}; returning to dock."
+    cooldown_minutes: 30
+    recommendation: "Check dock charging and schedule patrols so they start above 80% charge."
+
+  - id: geofence_breach
+    description: Drone outside the property boundary
+    scope: telemetry
+    severity: high
+    outside_geofence: true
+    message: "Geofence breach: drone left the property boundary at {time}."
+    cooldown_minutes: 10
+    recommendation: "Review the flight plan and wind conditions; enforce the geofence in the autopilot."
+
+  - id: altitude_violation
+    description: Drone above the maximum permitted altitude
+    scope: telemetry
+    severity: high
+    altitude_above: max
+    message: "Altitude violation: drone at {altitude} m at {time}."
+    cooldown_minutes: 10
+    recommendation: "Cap mission altitude below the regulatory ceiling."

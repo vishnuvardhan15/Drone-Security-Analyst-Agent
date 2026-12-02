@@ -1,0 +1,9 @@
+# Plain-text feed in the exact style of the assignment brief.
+# Format: Frame N: <description> | Time: HH:MM[:SS], Location: <zone>
+Frame 1: Person standing at gate | Time: 00:00, Location: Gate
+Frame 2: Person loitering at gate | Time: 00:01, Location: Gate
+Frame 3: Blue truck at gate | Time: 07:30, Location: Gate
+Frame 4: Blue Ford F150 spotted at garage | Time: 12:00, Location: Garage
+Frame 5: Blue Ford F150 leaving through gate | Time: 13:00, Location: Gate
+Frame 6: Blue Ford F150 entering through gate | Time: 16:00, Location: Gate
+Frame 7: Person climbing the fence | Time: 23:15, Location: Fence

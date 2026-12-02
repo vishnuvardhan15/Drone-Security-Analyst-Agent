@@ -1,0 +1,5 @@
+# Optional: LLM-powered agent / frame analyzer. Install only the provider you use.
+-r requirements.txt
+langchain-openai>=0.2      # DSA_LLM_PROVIDER=openai     (OPENAI_API_KEY)
+langchain-anthropic>=0.3   # DSA_LLM_PROVIDER=anthropic  (ANTHROPIC_API_KEY)
+langchain-ollama>=0.2      # DSA_LLM_PROVIDER=ollama     (local Ollama server, free)

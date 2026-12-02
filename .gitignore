@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+data/*.db
+data/*.db-*
+data/videos/
+logs/
+data/scenarios/generated.json
+docs/DEMO_SCRIPT.md
+docs/SUBMISSION.md
